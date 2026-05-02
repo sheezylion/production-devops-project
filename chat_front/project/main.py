@@ -7,10 +7,10 @@ __email__ = "a.vara.1986@gmail.com"
 __version__ = "0.1.0"
 
 from pyms.flask.app import Microservice
-
+from flask_cors import CORS
 ms = Microservice(path=__file__)
 app = ms.create_app()
-
+CORS(app)
 
 @app.route("/")
 def index():

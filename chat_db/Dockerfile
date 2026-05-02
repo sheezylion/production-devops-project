@@ -1,20 +1,27 @@
-FROM python:3.6.4-alpine3.7
+FROM python:3.9-slim
 
-RUN apk add --update curl gcc g++ git libffi-dev openssl-dev python3-dev build-base linux-headers \
-    && rm -rf /var/cache/apk/*
-RUN ln -s /usr/include/locale.h /usr/include/xlocale.h
+RUN apt-get update && apt-get install -y \
+    curl \
+    gcc \
+    g++ \
+    git \
+    libffi-dev \
+    libssl-dev \
+    python3-dev \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
 
-ENV PYTHONUNBUFFERED=1 APP_HOME=/microservice/ CONFIGMAP_FILE="$APP_HOME"config-docker.yml
+ENV PYTHONUNBUFFERED=1
+ENV APP_HOME=/microservice/
 
-RUN mkdir $APP_HOME && adduser -S -D -H python && chown -R python $APP_HOME
 WORKDIR $APP_HOME
 
-ADD requirement*.txt $APP_HOME
-RUN pip install --upgrade pip && pip install -r requirements-docker.txt
+COPY requirement*.txt ./
 
-ADD . $APP_HOME
+RUN pip install --upgrade pip && \
+    pip install -r requirements-docker.txt
 
-EXPOSE 8080
-USER python
+COPY . .
 
-CMD ["gunicorn", "--worker-class", "gevent", "--workers", "1", "--log-level", "INFO", "--bind", "0.0.0.0:8080", "manage:app"]
+EXPOSE 5000
+CMD ["gunicorn", "-w", "4", "-b", "0.0.0.0:8080", "manage:app"]

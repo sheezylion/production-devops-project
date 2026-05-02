@@ -6,6 +6,6 @@ pyms:
     DEBUG: true
     TESTING: true
     APP_NAME: project
-    APPLICATION_ROOT : /
+    APPLICATION_ROOT: /
     SECRET_KEY: "gjr39dkjn344_!67#"
-    service_host: http://localhost:8080
+    service_host: http://svc.192.168.49.2.nip.io
